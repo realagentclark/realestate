@@ -1,5 +1,13 @@
 {
   "rewrites": [
     { "source": "/", "destination": "/clark-lee-homepage.html" }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    }
   ]
 }
