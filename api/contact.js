@@ -27,6 +27,19 @@ const clean = (value, max) =>
     .slice(0, max);
 const oneLine = (value) => value.replace(/[\r\n]+/g, ' ');
 
+const DEFAULT_FROM = 'Website Inquiry <onboarding@resend.dev>';
+const FROM_PATTERN = /^(?:[^<>@\r\n]+<[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>|[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+)$/;
+
+// Accept "email@domain.com" or "Name <email@domain.com>". Tolerate stray quotes/spaces
+// pasted into the env var; fall back to Resend's test sender if the value is still invalid.
+function resolveFrom(raw) {
+  const value = String(raw ?? '').trim().replace(/^(['"`])(.*)\1$/, '$2').trim();
+  if (!value) return DEFAULT_FROM;
+  if (FROM_PATTERN.test(value)) return value;
+  console.warn('contact: CONTACT_FROM is not a valid sender, using default', JSON.stringify(value));
+  return DEFAULT_FROM;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -51,7 +64,10 @@ module.exports = async function handler(req, res) {
 
   // Basic spam traps: hidden honeypot field filled, or form submitted implausibly fast.
   // Respond as if successful so bots get no signal.
-  if (clean(body.company, 200) || Number(body.elapsed) < 2500) {
+  const trapped = clean(body.hp_x7, 200);
+  const elapsed = Number(body.elapsed);
+  if (trapped || elapsed < 2500) {
+    console.warn('contact: dropped as spam', { honeypot: Boolean(trapped), elapsed });
     return res.status(200).json({ ok: true });
   }
 
@@ -90,17 +106,19 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: CONTACT_FROM || 'Website Inquiry <onboarding@resend.dev>',
+        from: resolveFrom(CONTACT_FROM),
         to: [CONTACT_TO],
         subject: `New inquiry · ${interest} · ${name}`,
         text,
         ...(email ? { reply_to: email } : {}),
       }),
     });
+    const result = await response.text();
     if (!response.ok) {
-      console.error('contact: Resend error', response.status, await response.text());
+      console.error('contact: Resend error', response.status, result);
       return res.status(502).json({ error: 'Send failed' });
     }
+    console.log('contact: sent via Resend', result);
   } catch (error) {
     console.error('contact: request to Resend failed', error);
     return res.status(502).json({ error: 'Send failed' });
