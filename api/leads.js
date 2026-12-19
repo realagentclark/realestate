@@ -1,8 +1,8 @@
 const {sync}=require('../lib/notion')
 const {Pool}=require('pg')
 const crypto=require('node:crypto')
-const env=process.env
-let pool
+const env={...process.env,SITE_ORIGIN:process.env.SITE_ORIGIN||'https://www.realagentclark.com'}
+let pool, ready
 function hash(x){return crypto.createHash('sha256').update(x).digest('hex')}
 function reject(code){throw Object.assign(Error(),{http:code})}
 function field(v,max,required=true){
@@ -48,6 +48,27 @@ module.exports=async(req,res)=>{
  pool=new Pool({connectionString:u.href,max:3,ssl:{rejectUnauthorized:true},connectionTimeoutMillis:5500,idleTimeoutMillis:9000})
  }
  const q=async(s,a=[])=>(await pool.query(s,a)).rows
+ if(!ready) ready=q(`DO $setup$
+ BEGIN
+ PERFORM pg_advisory_xact_lock(827345911);
+ IF NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='private_crm' AND table_name='cl_leads' AND column_name='notion_attempt') THEN
+ CREATE SCHEMA IF NOT EXISTS private_crm;
+REVOKE ALL ON SCHEMA private_crm FROM PUBLIC;
+CREATE TABLE IF NOT EXISTS private_crm.cl_leads(
+ id uuid PRIMARY KEY, created timestamptz NOT NULL DEFAULT now(),
+ data jsonb NOT NULL, stage text NOT NULL DEFAULT 'new', follow date,
+ log jsonb NOT NULL DEFAULT '[]', alerts text NOT NULL DEFAULT 'none',
+ mail text NOT NULL DEFAULT 'pending', rev int NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS private_crm.cl_sessions(token text PRIMARY KEY, expires timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS private_crm.cl_limits(key text PRIMARY KEY, hits int NOT NULL, expires timestamptz NOT NULL);
+REVOKE ALL ON private_crm.cl_leads,private_crm.cl_sessions,private_crm.cl_limits FROM PUBLIC;
+ALTER TABLE private_crm.cl_leads ADD COLUMN IF NOT EXISTS notion_id text;
+ALTER TABLE private_crm.cl_leads ADD COLUMN IF NOT EXISTS notion_attempt timestamptz;
+
+ END IF;
+ END $setup$`).catch(e=>{ready=null;throw e})
+ await ready
  const action=b.action
  const token=(req.headers.cookie||'').match(/(?:^|; *)__Host-clark=([a-f0-9]{64})(?:;|$)/)?.[1]||''
  const digest=hash(token+env.CRM_ADMIN_KEY)
