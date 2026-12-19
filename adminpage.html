@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Clark Lee · 고객 관리</title>
+<style>
+@font-face{font-family:P;src:url(/lead.woff2);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#193441;font:16px/1.55 P,sans-serif;word-break:keep-all;letter-spacing:-.015em}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d4deda;background:white;padding:10px 13px;border-radius:8px;min-width:0}button,select{cursor:pointer}button{font-size:14px;font-weight:580}button:hover{background:#eef3f1}button:disabled{opacity:.55}button.primary,.active{background:#153949;color:white}a{color:inherit}header,.line,nav,.filters{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{background:#123343;color:white;padding:18px 5%}header b{font:26px Georgia}header small{color:#ead5ae;font-size:11px;letter-spacing:.15em}header button{border:1px solid #ffffff44;background:none}header button:hover{background:#ffffff12}
+main{width:min(92%,1180px);margin:34px auto}h1{font-size:30px;margin:0}h2{font-size:22px;margin:14px 0}small,.muted{color:#62747b;font-size:14px}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}#metrics button{text-align:left;padding:17px 21px;border-radius:13px;font-weight:500}#metrics b{display:block;font:38px Georgia;margin-top:10px}section,#login,dialog{padding:24px;border:1px solid #dbe3de;background:white;border-radius:15px}#login{width:min(92%,410px);margin:13vh auto}#login button,#login input{width:100%;margin-top:15px}#q{flex:1;min-width:120px}
+.row{width:100%;display:grid;grid-template-columns:1.3fr .8fr 1.8fr .95fr .95fr 16px;align-items:center;gap:12px;text-align:left;border:none;border-radius:0;border-top:1px solid #e1e7e5;padding:17px 6px;font-size:15px}.row span{overflow-wrap:anywhere;min-width:0}.row small{display:block;font-weight:400;font-size:13px}.row.head{font-weight:500;color:#607379;background:#f6f8f7;margin-top:20px;padding-block:12px;font-size:13px}.badge{background:#e8f3ef;color:#235c54;border-radius:7px;width:fit-content;padding:5px 10px;font-size:13px}.warm{background:#f9efe0;color:#87501d}.due{color:#994829;font-weight:650}dialog{border:0;color:inherit;width:min(94%,660px);max-height:92dvh;padding:26px;overflow-wrap:anywhere}dialog::backdrop{background:#0d263788}#info{padding:16px;background:#f2f5f3;border-radius:10px}#info p{margin:5px 0;font-size:15px}#info a{display:inline-block;margin-right:12px}label{font-size:14px;font-weight:600;display:block;margin:12px 0;flex:1}label select,label input,textarea{display:block;width:100%;font-size:16px;font-weight:430;margin-top:5px}#history p{white-space:pre-line}article{border-top:1px solid #e1e6e3;padding:12px 0}#error,#warn{color:#95371a}#error{text-align:center}#empty{text-align:center;padding:45px 0}.tip{font-size:13px;color:#52646b;margin-top:16px}.filters select{font-size:14px}#save{width:100%;padding:13px}#demoNav{background:#efe6d5;color:#644b2b;padding:10px 4%;font-size:14px}#demoNav button{margin:2px;padding:7px 11px}#demoNav[hidden],[hidden]{display:none!important}
+@media(max-width:760px){#metrics{grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}#metrics button{padding:12px}#metrics b{font-size:27px;margin-top:3px}main{margin:20px auto}section,dialog{padding:15px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px}.filters input{grid-column:1/-1}.filters select{padding-inline:6px}.row{grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.row.head,.row span:last-child{display:none}.row span:nth-child(3){grid-column:1/-1;grid-row:2}.row span:nth-child(2),.row span:nth-child(5){justify-self:end}header small{display:none}h1{font-size:24px}label{min-width:130px}.line{gap:7px}}
+</style>
+<body><div id="demoNav" hidden></div>
+<header><div><b>Clark Lee</b>　　 <small>CLIENT MANAGEMENT</small></div><button hidden id="logout">로그아웃</button></header>
+<div id="error" role="alert"></div>
+<form hidden id="login"><small>PRIVATE ACCESS</small><h2>관리자 로그인</h2><input id="key" type="password" required autocomplete="current-password" placeholder="관리자 키" aria-label="관리자 키"><button class="primary">로그인</button></form>
+<main hidden id="dashboard"><div class="line"><div><small id="date"></small><h1>고객 관리</h1></div><button id="refresh">↻　새로고침</button></div>
+<div id="metrics"></div><section><div class="filters"><input type="search" id="q" placeholder="이름, 지역, 주소, 이메일 검색" aria-label="고객 검색"><select id="type" aria-label="고객 유형"><option value="">모든 유형</option><option value="seller">시세 분석</option><option value="buyer">매물 찾기</option></select><select id="stage" aria-label="진행 상태"></select></div>
+<div class="row head"><span>고객 / 접수일</span><span>문의 유형</span><span>주소 또는 희망 조건</span><span>진행 상태</span><span>다음 연락</span><span></span></div><div id="rows"></div></section>
+<p class="tip">고객을 선택해 상담 내역을 기록하세요. 연락일은 미국 동부 날짜 기준입니다. 매물 이메일은 Bright MLS에서 별도로 설정합니다.</p></main>
+<dialog id="detail"><form id="edit"><div class="line"><h2 id="name"></h2><button type="button" id="close">닫기 ×</button></div><div id="info"></div>
+<div class="line"><label>진행 상태<select id="status"></select></label><label>다음 연락일<input id="follow" type="date"></label></div>
+<label id="alertLabel">이메일 매물 알림 기록<select id="alerts"></select><small>실제 발송 설정과 해지는 Bright MLS에서 처리하세요.</small></label>
+<label>새 상담 기록<textarea id="note" rows="3" maxlength="1800" placeholder="통화 내용과 다음 할 일"></textarea></label>
+<div id="warn" role="alert"></div><button class="primary" id="save">변경 사항 저장</button></form>
+<h2>상담 이력</h2><div id="history"></div></dialog>
+<script>
+const $=id=>document.getElementById(id),demo=false,esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const states={new:'신규',contact:'상담 중',working:'진행 중',contract:'계약 중',closed:'완료',paused:'보류'},alertNames={requested:'설정 대기',active:'설정 완료',off:'중단',none:'미신청'},timing={soon:'한 달 이내',quarter:'1~3개월',later:'3개월 이후',exploring:'알아보는 중'}
+const opts=o=>Object.entries(o).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')
+$('stage').innerHTML='<option value="">모든 상태</option>'+opts(states);$('status').innerHTML=opts(states)
+let items=[],filter='all',selected=null
+function day(t=new Date()){return new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/New_York'})}
+const cash=v=>v?'$'+Number(v).toLocaleString('en-US'):'미정'
+const criteria=d=>d.type==='seller'?[d.address,d.city,d.zip].join(', '):d.areas+' · '+(d.low||d.high?cash(d.low)+' ~ '+cash(d.high):'예산 미정')
+const type=d=>d.type==='seller'?'시세 분석':'매물 찾기'
+function lock(){items=[];selected=null;$('detail').close();$('dashboard').hidden=$('logout').hidden=true;$('login').hidden=false;for(let i of ['rows','info','name','history','metrics'])$(i).replaceChildren();$('edit').reset();$('q').value=''}
+async function api(action,body={}){
+ if(demo)return simulate(action,body)
+ const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...body})})
+ if(r.status===401)lock()
+ if(!r.ok)throw Error(({401:'관리자 로그인이 필요합니다.',409:'다른 기기에서 수정되었습니다. 최신 정보를 다시 여세요.',429:'잠시 후 다시 시도하세요.'})[r.status]||'연결을 확인한 후 다시 시도하세요.')
+ return r.json()
+}
+const match={all:()=>true,new:r=>r.stage==='new',due:r=>r.follow&&r.follow<=day()&&!['closed','paused'].includes(r.stage),requested:r=>r.alerts==='requested'}
+function draw(){
+ $('date').textContent=day()+'　·　Northern Virginia'
+ $('metrics').innerHTML=Object.entries({all:'전체 문의',new:'신규 문의',due:'오늘까지 연락',requested:'매물 알림 대기'}).map(([k,v])=>'<button data-filter="'+k+'" class="'+(filter===k?'active':'')+'">'+v+'<b>'+items.filter(match[k]).length+'</b></button>').join('')
+ let rows=items.filter(r=>match[filter](r)&&(!$('type').value||r.data.type===$('type').value)&&(!$('stage').value||r.stage===$('stage').value)&&Object.values(r.data).join(' ').toLowerCase().includes($('q').value.trim().toLowerCase()))
+ $('rows').innerHTML=rows.map(r=>'<button class="row" data-id="'+esc(r.id)+'"><span>'+esc(r.data.fullName)+'<small>'+day(r.created)+(r.mail==='failed'?' · 알림 실패':'')+(r.notion_id?' · Notion ✓':' · Notion 대기')+'</small></span><span>'+type(r.data)+'</span><span>'+esc(criteria(r.data))+'</span><span class="badge '+(r.stage==='new'?'warm':'')+'">'+states[r.stage]+'</span><span class="'+(match.due(r)?'due':'')+'">'+esc(r.follow||'미정')+'</span><span>›</span></button>').join('')||'<div id="empty">표시할 문의가 없습니다.</div>'
+}
+async function load(){
+ let result=await api('list');items=result.items;$('dashboard').hidden=$('logout').hidden=false;$('login').hidden=true;$('error').textContent='';draw()
+}
+async function show(id){
+ let r=await api('detail',{id}),d=r.data;selected=r;$('name').textContent=d.fullName
+ $('info').innerHTML='<small>'+type(d)+'　·　'+day(r.created)+'　·　'+(d.preferredLanguage==='ko'?'한국어':'English')+'</small><p><a href="mailto:'+encodeURIComponent(d.email)+'">'+esc(d.email)+'</a>'+(d.phone?'<a href="tel:'+d.phone.replace(/[^0-9+]/g,'')+'">'+esc(d.phone)+'</a>':'')+'</p><p>'+esc(criteria(d))+'</p><p>'+esc(d.kind)+' · '+timing[d.timing]+(d.type==='buyer'?' · 침실 '+esc(d.beds)+' / 욕실 '+esc(d.baths):'')+'</p><p>'+esc(d.notes)+'</p><small>유입 '+esc(d.source||'직접 방문')+' · 연락 동의 · 매물 알림 '+alertNames[r.alerts]+'</small><br><small>관리자 이메일 '+({sent:'발송 요청 완료',failed:'실패',pending:'대기',demo:'체험용'})[r.mail]+'</small>'+(r.mail==='failed'?'<button type="button" id="retry">다시 알림</button>':'')
+ const notion=document.createElement(r.notion_id?'a':'button')
+ if(r.notion_id){
+ notion.href='https://www.notion.so/'+r.notion_id.replaceAll('-','');notion.target='_blank';notion.rel='noopener noreferrer';notion.textContent='Notion에서 보기 ↗'
+ }else{
+ notion.type='button';notion.textContent='Notion 재전송'
+ notion.onclick=guard(async()=>{notion.disabled=true;try{
+ const result=await api('sync',{id})
+ if(result.notion_id){notion.textContent='Notion 저장 완료';await load()}
+ else $('warn').textContent='접수 후 1분 뒤 다시 시도하세요. 계속 실패하면 연결 설정을 확인하세요.'
+ }finally{notion.disabled=false}})
+ }
+ $('info').append(document.createElement('br'),notion)
+ if($('retry'))$('retry').onclick=guard(async()=>{let v=await api('retry',{id,rev:r.rev});$('warn').textContent=v.mail==='sent'?'발송 요청 완료':'메일 설정을 확인하세요.';if(v.mail==='sent')$('retry').hidden=true})
+ $('status').value=r.stage;$('follow').value=r.follow||'';$('alertLabel').hidden=r.alerts==='none';$('alerts').innerHTML=opts(['none','off'].includes(r.alerts)?{[r.alerts]:alertNames[r.alerts]}:{requested:'설정 대기',active:'설정 완료',off:'중단'});$('alerts').value=r.alerts;$('note').value='';$('warn').textContent=''
+ $('history').innerHTML=[...r.log].reverse().map(v=>'<article><small>'+day(v.at)+' · '+states[v.stage]+' · 다음 연락 '+esc(v.follow||'미정')+' · 알림 '+alertNames[v.alerts]+'</small><p>'+esc(v.note)+'</p></article>').join('')||'아직 상담 기록이 없습니다.'
+ $('detail').showModal();$('detail').scrollTop=0
+}
+function guard(fn){return async e=>{e?.preventDefault();try{await fn(e)}catch(x){$($('detail').open?'warn':'error').textContent=x.message}}}
+$('login').onsubmit=guard(async()=>{let key=$('key').value;$('key').value='';await api('login',{key});await load();if(items.some(r=>r.id===location.hash.slice(1)))await show(location.hash.slice(1))})
+$('logout').onclick=guard(async()=>{await api('logout');lock()})
+$('refresh').onclick=guard(load)
+$('metrics').onclick=e=>{let b=e.target.closest('button');if(b){filter=b.dataset.filter;for(let k of ['q','stage','type'])$(k).value='';draw()}}
+for(let k of ['q','stage','type'])$(k).oninput=draw
+$('rows').onclick=guard(e=>show(e.target.closest('button').dataset.id))
+$('close').onclick=()=>$('detail').close()
+$('edit').onsubmit=guard(async()=>{if($('save').disabled)return;$('save').disabled=true;try{await api('update',{id:selected.id,rev:selected.rev,stage:$('status').value,follow:$('follow').value,note:$('note').value,alerts:$('alerts').value});$('detail').close();filter='all';await load()}finally{$('save').disabled=false}})
+async function start(){try{await load();if(location.hash.length===37)await show(location.hash.slice(1))}catch(e){if($('login').hidden)$('error').textContent=e.message}}
+if(!demo){
+ let last=Date.now()
+ for(const name of ['pointerdown','keydown','input'])document.addEventListener(name,()=>last=Date.now())
+ setInterval(()=>{if(!$('dashboard').hidden&&Date.now()-last>900000){lock();api('logout').catch(()=>{})}},15000)
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+}
+start()
+</script></body></html>
