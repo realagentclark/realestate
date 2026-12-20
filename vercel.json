@@ -2,6 +2,39 @@
   "rewrites": [
     {
       "source": "/",
+      "destination": "/clark-lee-homepage.ko.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ]
+    },
+    {
+      "source": "/home-value",
+      "destination": "/home-value.ko.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ]
+    },
+    {
+      "source": "/find-my-home",
+      "destination": "/find-my-home.ko.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ]
+    },
+    {
+      "source": "/",
       "destination": "/clark-lee-homepage.html"
     },
     {
@@ -48,5 +81,7 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "node scripts/search-build.cjs",
+  "outputDirectory": "."
 }

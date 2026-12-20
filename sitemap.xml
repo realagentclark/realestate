@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.realagentclark.com/</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
+  <url><loc>https://www.realagentclark.com/</loc></url>
+  <url><loc>https://www.realagentclark.com/?lang=ko</loc></url>
+  <url><loc>https://www.realagentclark.com/home-value</loc></url>
+  <url><loc>https://www.realagentclark.com/home-value?lang=ko</loc></url>
+  <url><loc>https://www.realagentclark.com/find-my-home</loc></url>
+  <url><loc>https://www.realagentclark.com/find-my-home?lang=ko</loc></url>
 </urlset>
