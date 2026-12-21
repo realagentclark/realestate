@@ -1,6 +1,36 @@
 {
   "rewrites": [
     {
+      "source": "/insights/selling",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-selling.ko.html"
+    },
+    {
+      "source": "/insights/selling/home-selling-steps",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-selling-guide.ko.html"
+    },
+    {
+      "source": "/insights/selling",
+      "destination": "/insights-selling.html"
+    },
+    {
+      "source": "/insights/selling/home-selling-steps",
+      "destination": "/insights-selling-guide.html"
+    },
+    {
       "source": "/insights/buying",
       "has": [
         {
