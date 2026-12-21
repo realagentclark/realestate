@@ -1,6 +1,21 @@
 {
   "rewrites": [
     {
+      "source": "/insights/home-care/first-30-days",
+      "destination": "/insights-home-care-guide.html"
+    },
+    {
+      "source": "/insights/home-care/first-30-days",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-home-care-guide.ko.html"
+    },
+    {
       "source": "/insights/selling",
       "has": [
         {
