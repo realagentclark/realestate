@@ -1,6 +1,36 @@
 {
   "rewrites": [
     {
+      "source": "/insights/buying",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-buying.ko.html"
+    },
+    {
+      "source": "/insights/buying",
+      "destination": "/insights-buying.html"
+    },
+    {
+      "source": "/insights/buying/home-buying-steps",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-buying-guide.ko.html"
+    },
+    {
+      "source": "/insights/buying/home-buying-steps",
+      "destination": "/insights-buying-guide.html"
+    },
+    {
       "source": "/insights",
       "destination": "/insights-index.ko.html",
       "has": [
