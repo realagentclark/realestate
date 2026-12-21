@@ -5,7 +5,17 @@ const pages = [
   ['home-value','/home-value','Free Northern Virginia Home Value Analysis | Clark Lee','북버지니아 무료 주택 시세 분석 | Clark Lee','Request a free home value analysis from Clark Lee based on nearby sales and the features of your Northern Virginia home.','북버지니아 우리 집의 예상 매매 가격을 알아보세요. Clark Lee가 인근 주택의 거래 사례와 집의 특징을 검토해 무료로 시세를 안내합니다.'],
   ['find-my-home','/find-my-home','Northern Virginia Home Search & Listing Alerts | Clark Lee','북버지니아 맞춤 매물 찾기와 신규 매물 알림 | Clark Lee','Tell Clark Lee your preferred Northern Virginia neighborhoods, budget and home features. Request a personalized search and optional listing alerts.','페어팩스, 센터빌 등 북버지니아에서 원하는 지역과 예산, 침실 수에 맞는 집을 찾으세요. 맞춤 매물 검색과 신규 매물 알림을 신청할 수 있습니다.']
 ]
-const urls=["/insights","/insights/neighborhoods","/insights/neighborhoods/northern-virginia"].flatMap(p=>[origin+p,origin+p+"?lang=ko"])
+// Publish only canonical blog routes, including each language actually deployed.
+const urls=[]
+for(const {source,destination,has} of JSON.parse(fs.readFileSync('vercel.json','utf8')).rewrites){
+  if(!/^\/insights(?:\/[a-z0-9_-]+)*$/i.test(source)||!/^\/[\w./-]+\.html$/.test(destination))continue
+  const lang=has?.find(x=>x.type==='query'&&x.key==='lang')?.value
+  if(has && !['ko','en'].includes(lang))continue
+  const html=fs.readFileSync(destination.slice(1),'utf8')
+  if(/noindex|data-draft|<meta[^>]+content=["']none["']/i.test(html))continue
+  const url=origin+source+(lang==='ko'?'?lang=ko':'')
+  if(!urls.includes(url))urls.push(url)
+}
 function translate(html){
   return html.replace(/<([a-z][\w-]*)\b([^>]*\bdata-ko="([^"]*)"[^>]*)>[\s\S]*?<\/\1>/gi,(all,tag,attrs,ko)=>
     '<'+tag+attrs+'>'+ko.replace(/&lt;br\s*\/?&gt;/gi,'<br>')+'</'+tag+'>')
