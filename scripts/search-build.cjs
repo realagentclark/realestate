@@ -12,7 +12,7 @@ function translate(html){
 }
 for(const [name,path,en,ko,desc,descKo] of pages){
   const original=fs.readFileSync(name+'.html','utf8')
-    .replace('<a class="nav-contact"', '<a href="https://www.realagentclark.com/insights">Real Insights</a><a class="nav-contact"')
+    .replace('<a class="nav-contact"', '<a href="https://www.realagentclark.com/insights" data-en="Blog" data-ko="블로그">Blog</a><a class="nav-contact"')
     .replace('</head>', '<style>@media(min-width:1001px){html[lang] .header .nav{max-width:1450px}html[lang] .header .links{gap:clamp(12px,calc(6vw - 49px),36px)}}@media(min-width:1001px) and (max-width:1100px){html[lang] .header .links{font-size:12px}html[lang] .header .nav{padding-inline:14px;column-gap:10px}}@media(max-width:1000px){html[lang] .header .links.open .nav-contact{grid-column:1/-1;justify-self:center;margin:auto}}</style></head>')
   const base=origin+path
   for(const korean of [false,true]){
