@@ -19,3 +19,11 @@ header small,.langs,nav{letter-spacing:.015em;font-size:14px;font-weight:500}
 .feature strong{font-size:15px;letter-spacing:.01em}
 .tags,footer{letter-spacing:0;line-height:1.8}
 @media(max-width:760px){main>h1{margin:24px 0 26px;font-size:clamp(24px,6.5vw,31px)}.brand{font-size:29px}.langs,header small{font-size:13px}.feature h2{font-size:26px}article h1{font-size:clamp(32px,9vw,50px)}article h1 span{font-size:.76em}article h2{font-size:34px}p{line-height:1.84}aside p{font-size:17px}}
+
+/* Korean reading rhythm across the blog, category and article */
+html[lang=ko] body{letter-spacing:.018em}
+html[lang=ko] main p{letter-spacing:.03em;word-spacing:.07em;line-height:1.95}
+html[lang=ko] main>h1,html[lang=ko] .feature h2,html[lang=ko] article h1 span{letter-spacing:.018em;word-spacing:.045em}
+html[lang=ko] article h1,html[lang=ko] article h2,html[lang=ko] .story-title,html[lang=ko] main>h1.column-title span{letter-spacing:0}
+html[lang=ko] nav,html[lang=ko] .feature strong,html[lang=ko] aside a,html[lang=ko] footer{letter-spacing:.025em}
+@media(max-width:760px){html[lang=ko] main p{letter-spacing:.025em;word-spacing:.055em;line-height:1.9}}
