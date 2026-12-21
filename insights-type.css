@@ -1,0 +1,21 @@
+@font-face{font-family:Pretendard;src:url('/lead.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+:root{--reading:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--display:"Baskerville","Iowan Old Style","Palatino Linotype",Georgia,serif}
+body,header,footer,nav,small,.langs,.tags,h1,h2,h1 span,.feature h2{font-family:var(--reading)}
+body{font-size:clamp(16px,1.2vw,18px);line-height:1.85;letter-spacing:-.012em;font-weight:400;-webkit-font-smoothing:antialiased}
+.brand,footer b,article h1,article h2,.story-title,html[lang=en] main>h1{font-family:var(--display);font-weight:400;letter-spacing:-.028em}
+.brand{font-size:clamp(30px,3.2vw,43px)}
+main>h1{font-size:clamp(29px,3.3vw,44px);font-weight:570;letter-spacing:-.032em;line-height:1.35;text-wrap:balance;margin:34px 0 38px}
+.feature h2,article h1 span{font-weight:540;letter-spacing:-.028em;line-height:1.38;text-wrap:balance}
+.feature h2{font-size:clamp(25px,2.45vw,34px);margin:16px 0 20px}
+.story-title{display:block;font-size:1.19em;line-height:1.12;margin-bottom:.16em}
+article h1 span{font-size:.68em;margin-top:.2em}
+article h2{font-size:clamp(34px,3.6vw,48px)}
+p{line-height:1.9;letter-spacing:-.01em;text-wrap:pretty;color:#334943}
+html[lang=en] p{letter-spacing:.002em;line-height:1.75}
+small,.langs,nav,.tags,footer,.feature strong,aside a{font-family:var(--reading)}
+small{font-size:12px;letter-spacing:.085em;font-weight:550}
+header small,.langs,nav{letter-spacing:.015em;font-size:14px;font-weight:500}
+.langs a[aria-current],nav [aria-current],.feature strong,aside a{font-weight:620}
+.feature strong{font-size:15px;letter-spacing:.01em}
+.tags,footer{letter-spacing:0;line-height:1.8}
+@media(max-width:760px){main>h1{margin:24px 0 26px;font-size:clamp(24px,6.5vw,31px)}.brand{font-size:29px}.langs,header small{font-size:13px}.feature h2{font-size:26px}article h1{font-size:clamp(32px,9vw,50px)}article h1 span{font-size:.76em}article h2{font-size:34px}p{line-height:1.84}aside p{font-size:17px}}
