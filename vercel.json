@@ -1,6 +1,39 @@
 {
   "rewrites": [
     {
+      "source": "/insights",
+      "destination": "/insights-index.ko.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ]
+    },
+    {
+      "source": "/insights/neighborhoods",
+      "destination": "/insights-neighborhoods.ko.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ]
+    },
+    {
+      "source": "/insights/neighborhoods/northern-virginia",
+      "destination": "/insights-nova.ko.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ]
+    },
+    {
       "source": "/",
       "destination": "/clark-lee-homepage.ko.html",
       "has": [
