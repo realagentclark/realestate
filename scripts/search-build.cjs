@@ -5,13 +5,15 @@ const pages = [
   ['home-value','/home-value','Free Northern Virginia Home Value Analysis | Clark Lee','북버지니아 무료 주택 시세 분석 | Clark Lee','Request a free home value analysis from Clark Lee based on nearby sales and the features of your Northern Virginia home.','북버지니아 우리 집의 예상 매매 가격을 알아보세요. Clark Lee가 인근 주택의 거래 사례와 집의 특징을 검토해 무료로 시세를 안내합니다.'],
   ['find-my-home','/find-my-home','Northern Virginia Home Search & Listing Alerts | Clark Lee','북버지니아 맞춤 매물 찾기와 신규 매물 알림 | Clark Lee','Tell Clark Lee your preferred Northern Virginia neighborhoods, budget and home features. Request a personalized search and optional listing alerts.','페어팩스, 센터빌 등 북버지니아에서 원하는 지역과 예산, 침실 수에 맞는 집을 찾으세요. 맞춤 매물 검색과 신규 매물 알림을 신청할 수 있습니다.']
 ]
-const urls=[]
+const urls=["/insights","/insights/neighborhoods","/insights/neighborhoods/northern-virginia"].map(p=>origin+p)
 function translate(html){
   return html.replace(/<([a-z][\w-]*)\b([^>]*\bdata-ko="([^"]*)"[^>]*)>[\s\S]*?<\/\1>/gi,(all,tag,attrs,ko)=>
     '<'+tag+attrs+'>'+ko.replace(/&lt;br\s*\/?&gt;/gi,'<br>')+'</'+tag+'>')
 }
 for(const [name,path,en,ko,desc,descKo] of pages){
   const original=fs.readFileSync(name+'.html','utf8')
+    .replace('<a class="nav-contact"', '<a href="https://www.realagentclark.com/insights">Real Insights</a><a class="nav-contact"')
+    .replace('</head>', '<style>@media(min-width:1001px){html[lang] .header .nav{max-width:1450px}html[lang] .header .links{gap:clamp(12px,calc(6vw - 49px),36px)}}@media(min-width:1001px) and (max-width:1100px){html[lang] .header .links{font-size:12px}html[lang] .header .nav{padding-inline:14px;column-gap:10px}}@media(max-width:1000px){html[lang] .header .links.open .nav-contact{grid-column:1/-1;justify-self:center;margin:auto}}</style></head>')
   const base=origin+path
   for(const korean of [false,true]){
     const lang=korean?'ko':'en', url=base+(korean?'?lang=ko':'')
