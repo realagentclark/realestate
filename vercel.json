@@ -1,6 +1,36 @@
 {
   "rewrites": [
     {
+      "source": "/insights/buying/home-types",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-home-types.ko.html"
+    },
+    {
+      "source": "/insights/buying/home-types",
+      "destination": "/insights-home-types.html"
+    },
+    {
+      "source": "/insights/buying/home-styles",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-home-styles.ko.html"
+    },
+    {
+      "source": "/insights/buying/home-styles",
+      "destination": "/insights-home-styles.html"
+    },
+    {
       "source": "/insights/home-care/first-30-days",
       "has": [
         {
