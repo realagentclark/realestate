@@ -11,8 +11,8 @@ main{width:min(92%,1180px);margin:34px auto}h1{font-size:30px;margin:0}h2{font-s
 <div id="error" role="alert"></div>
 <form hidden id="login"><small>PRIVATE ACCESS</small><h2>관리자 로그인</h2><input id="key" type="password" required autocomplete="current-password" placeholder="관리자 키" aria-label="관리자 키"><button class="primary">로그인</button></form>
 <main hidden id="dashboard"><div class="line"><div><small id="date"></small><h1>고객 관리</h1></div><button id="refresh">↻　새로고침</button></div>
-<div id="metrics"></div><section><div class="filters"><input type="search" id="q" placeholder="이름, 지역, 주소, 이메일 검색" aria-label="고객 검색"><select id="type" aria-label="고객 유형"><option value="">모든 유형</option><option value="seller">시세 분석</option><option value="buyer">매물 찾기</option></select><select id="stage" aria-label="진행 상태"></select></div>
-<div class="row head"><span>고객 / 접수일</span><span>문의 유형</span><span>주소 또는 희망 조건</span><span>진행 상태</span><span>다음 연락</span><span></span></div><div id="rows"></div></section>
+<div id="metrics"></div><section><div class="filters"><input type="search" id="q" placeholder="이름, 지역, 주소, 이메일 검색" aria-label="고객 검색"><select id="type" aria-label="고객 유형"><option value="">모든 유형</option><option value="seller">시세 분석</option><option value="buyer">매물 찾기</option><option value="notary">공증 문의</option></select><select id="stage" aria-label="진행 상태"></select></div>
+<div class="row head"><span>고객 / 접수일</span><span>문의 유형</span><span>주소·희망 조건·공증 일정</span><span>진행 상태</span><span>다음 연락</span><span></span></div><div id="rows"></div></section>
 <p class="tip">고객을 선택해 상담 내역을 기록하세요. 연락일은 미국 동부 날짜 기준입니다. 매물 이메일은 Bright MLS에서 별도로 설정합니다.</p></main>
 <dialog id="detail"><form id="edit"><div class="line"><h2 id="name"></h2><button type="button" id="close">닫기 ×</button></div><div id="info"></div>
 <div class="line"><label>진행 상태<select id="status"></select></label><label>다음 연락일<input id="follow" type="date"></label></div>
@@ -28,8 +28,8 @@ $('stage').innerHTML='<option value="">모든 상태</option>'+opts(states);$('s
 let items=[],filter='all',selected=null
 function day(t=new Date()){return new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/New_York'})}
 const cash=v=>v?'$'+Number(v).toLocaleString('en-US'):'미정'
-const criteria=d=>d.type==='seller'?[d.address,d.city,d.zip].join(', '):d.areas+' · '+(d.low||d.high?cash(d.low)+' ~ '+cash(d.high):'예산 미정')
-const type=d=>d.type==='seller'?'시세 분석':'매물 찾기'
+const criteria=d=>d.type==='notary'?d.notes:d.type==='seller'?[d.address,d.city,d.zip].join(', '):d.areas+' · '+(d.low||d.high?cash(d.low)+' ~ '+cash(d.high):'예산 미정')
+const type=d=>d.type==='notary'?'공증 문의':d.type==='seller'?'시세 분석':'매물 찾기'
 function lock(){items=[];selected=null;$('detail').close();$('dashboard').hidden=$('logout').hidden=true;$('login').hidden=false;for(let i of ['rows','info','name','history','metrics'])$(i).replaceChildren();$('edit').reset();$('q').value=''}
 async function api(action,body={}){
  if(demo)return simulate(action,body)
@@ -50,7 +50,7 @@ async function load(){
 }
 async function show(id){
  let r=await api('detail',{id}),d=r.data;selected=r;$('name').textContent=d.fullName
- $('info').innerHTML='<small>'+type(d)+'　·　'+day(r.created)+'　·　'+(d.preferredLanguage==='ko'?'한국어':'English')+'</small><p><a href="mailto:'+encodeURIComponent(d.email)+'">'+esc(d.email)+'</a>'+(d.phone?'<a href="tel:'+d.phone.replace(/[^0-9+]/g,'')+'">'+esc(d.phone)+'</a>':'')+'</p><p>'+esc(criteria(d))+'</p><p>'+esc(d.kind)+' · '+timing[d.timing]+(d.type==='buyer'?' · 침실 '+esc(d.beds)+' / 욕실 '+esc(d.baths):'')+'</p><p>'+esc(d.notes)+'</p><small>유입 '+esc(d.source||'직접 방문')+' · 연락 동의 · 매물 알림 '+alertNames[r.alerts]+'</small><br><small>관리자 이메일 '+({sent:'발송 요청 완료',failed:'실패',pending:'대기',demo:'체험용'})[r.mail]+'</small>'+(r.mail==='failed'?'<button type="button" id="retry">다시 알림</button>':'')
+ $('info').innerHTML='<small>'+type(d)+'　·　'+day(r.created)+'　·　'+(d.preferredLanguage==='ko'?'한국어':'English')+'</small><p><a href="mailto:'+encodeURIComponent(d.email)+'">'+esc(d.email)+'</a>'+(d.phone?'<a href="tel:'+d.phone.replace(/[^0-9+]/g,'')+'">'+esc(d.phone)+'</a>':'')+'</p><p>'+esc(criteria(d))+'</p>'+(d.type==='notary'?'<small>예약 문의 · 일정 별도 확인 · 연락 동의</small>':'<p>'+esc(d.kind)+' · '+timing[d.timing]+(d.type==='buyer'?' · 침실 '+esc(d.beds)+' / 욕실 '+esc(d.baths):'')+'</p><p>'+esc(d.notes)+'</p><small>유입 '+esc(d.source||'직접 방문')+' · 연락 동의 · 매물 알림 '+alertNames[r.alerts]+'</small>')+'<br><small>관리자 이메일 '+({sent:'발송 요청 완료',failed:'실패',pending:'대기',demo:'체험용'})[r.mail]+'</small>'+(r.mail==='failed'?'<button type="button" id="retry">다시 알림</button>':'')
  const notion=document.createElement(r.notion_id?'a':'button')
  if(r.notion_id){
  notion.href='https://www.notion.so/'+r.notion_id.replaceAll('-','');notion.target='_blank';notion.rel='noopener noreferrer';notion.textContent='Notion에서 보기 ↗'

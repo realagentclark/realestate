@@ -154,6 +154,21 @@
       "destination": "/find-my-home.html"
     },
     {
+      "source": "/notary",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/notary.ko.html"
+    },
+    {
+      "source": "/notary",
+      "destination": "/notary.html"
+    },
+    {
       "source": "/adminpage",
       "destination": "/adminpage.html"
     },

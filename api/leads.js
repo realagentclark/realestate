@@ -13,8 +13,23 @@ function field(v,max,required=true){
 function one(v,options){if(!options.includes(v))reject(400);return v}
 function sanitize(p){
  if(!p||p.hp_x7||p.consent!=='on')reject(400)
- const data={type:one(p.type,['buyer','seller']),fullName:field(p.fullName,100),email:field(p.email,200),phone:field(p.phone,40,false),notes:field(p.notes,900,false),source:field(p.source,80,false),preferredLanguage:one(p.preferredLanguage,['ko','en']),timing:one(p.timing,['soon','quarter','later','exploring']),kind:one(p.kind,['Detached','Townhome','Condo','Other','Any','Unknown']),consent:true,alerts:false}
+ const data={type:one(p.type,['buyer','seller','notary']),fullName:field(p.fullName,100),email:field(p.email,200),phone:field(p.phone,40,false),preferredLanguage:one(p.preferredLanguage,['ko','en']),consent:true,alerts:false}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))reject(400)
+ if(data.type==='notary'){
+   // Never accept document contents or arbitrary messages for appointment inquiries.
+   const services={ack:'서명 확인',oath:'선서·확약',copy:'사본 인증',unsure:'종류 미정'}
+   const periods={morning:'오전',afternoon:'오후',flexible:'시간 협의'}
+   const service=one(p.service,Object.keys(services)),period=one(p.period,Object.keys(periods))
+   const preferredDate=field(p.preferredDate,10,false)
+   const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/New_York'})
+   if(preferredDate&&(!/^\d{4}-\d\d-\d\d$/.test(preferredDate)||preferredDate<today||
+      !Number.isFinite(Date.parse(preferredDate))||new Date(preferredDate).toISOString().slice(0,10)!==preferredDate))reject(400)
+   if(data.phone&&(!/^[+()\d. -]+$/.test(data.phone)||!/^(\d){7,15}$/.test(data.phone.replace(/\D/g,''))))reject(400)
+   if(/[\r\n]/.test(data.fullName))reject(400)
+   return {...data,service,preferredDate,period,source:'Website /notary',
+     notes:[services[service],preferredDate||'날짜 협의',periods[period]+' (미 동부 시간)'].join(' · ')}
+ }
+ Object.assign(data,{notes:field(p.notes,900,false),source:field(p.source,80,false),timing:one(p.timing,['soon','quarter','later','exploring']),kind:one(p.kind,['Detached','Townhome','Condo','Other','Any','Unknown'])})
  if(data.type==='seller'){
  Object.assign(data,{address:field(p.address,180),city:field(p.city,90),zip:field(p.zip,5)})
  if(!/^\d{5}$/.test(data.zip))reject(400)
@@ -28,7 +43,7 @@ function sanitize(p){
 async function notify(data,id){
  if(!env.RESEND_API_KEY||!env.CONTACT_TO)return 'failed'
  try{
- const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'cl-'+id},body:JSON.stringify({from:env.CONTACT_FROM||'Clark Lee <onboarding@resend.dev>',to:[env.CONTACT_TO],subject:data.type==='buyer'?'New Home Search Request':'New Home Valuation Request',text:'A new inquiry is ready. Sign in to view the details.\n'+env.SITE_ORIGIN+'/adminpage#'+id}),signal:AbortSignal.timeout(7000)})
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'cl-'+id},body:JSON.stringify({from:env.CONTACT_FROM||'Clark Lee <onboarding@resend.dev>',to:[env.CONTACT_TO],subject:data.type==='notary'?'New Notary Appointment Inquiry':data.type==='buyer'?'New Home Search Request':'New Home Valuation Request',text:'A new inquiry is ready. Sign in to view the details.\n'+env.SITE_ORIGIN+'/adminpage#'+id}),signal:AbortSignal.timeout(7000)})
  return r.ok?'sent':'failed'
  }catch{return 'failed'}
 }
