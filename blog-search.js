@@ -11,6 +11,8 @@
   const cards=[...document.querySelectorAll('.feature[data-category]')];
   const categories=[...document.querySelectorAll('.blog-categories a')];
   const languages=[...document.querySelectorAll('.langs a')];
+  const spotlight=document.getElementById('blog-spotlight');
+  const catalogueHeading=document.getElementById('blog-catalogue-title');
   const normalize=(s)=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   let index=Object.create(null);
   let selected='all';
@@ -39,9 +41,14 @@
       card.hidden=!(categoryMatches&&queryMatches);
       if(!card.hidden)shown++;
     }
+    if(spotlight)spotlight.hidden=selected!=='all'||!!query;
+    if(catalogueHeading){
+      const category=categories.find(a=>a.dataset.category===selected)?.textContent.trim();
+      catalogueHeading.textContent=query?(ko?'검색 결과':'Search Results'):selected==='all'?(ko?'전체 게시물':'All Stories'):(category||'');
+    }
     clear.hidden=!input.value;
-    count.hidden=!query;
-    count.textContent=ko?'검색 결과 '+shown+'개':shown+' '+(shown===1?'result':'results');
+    count.hidden=!query&&selected==='all';
+    count.textContent=ko?'총 '+shown+'개 게시물':shown+' '+(shown===1?'article':'articles');
     message.hidden=shown>0;
     message.querySelector('.search-empty-message').textContent=query
       ?(ko?'검색어와 일치하는 글이 없습니다. 다른 단어로 검색해 보세요.':'No articles match your search. Try a different keyword.')

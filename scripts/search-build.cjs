@@ -88,3 +88,6 @@ for(const {source,destination} of JSON.parse(fs.readFileSync('vercel.json','utf8
   (blogIndex[source]??=[]).push(text);
 }
 fs.writeFileSync('blog-search-index.json',JSON.stringify(blogIndex)+'\n');
+
+// Rebuild the featured / recent stories from the ordered published blog cards.
+require('./blog-home.cjs').rebuildBlogHome();
