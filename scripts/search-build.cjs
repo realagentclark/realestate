@@ -68,3 +68,23 @@ for(const folder of ['posts','real-insights']){
   }
 }
 fs.writeFileSync('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(u=>'  <url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>\n')
+
+/* Rebuild full-text search from every published bilingual article on each deploy. */
+const blogIndex=Object.create(null);
+function searchText(html){
+  // Only the article body, not header, footer or site navigation.
+  let body=html.match(/<article\b[^>]*>[\s\S]*?<\/article>/i)?.[0]||html.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0]||'';
+  return body.replace(/<(script|style|nav|aside)\b[^>]*>[\s\S]*?<\/\1>/gi,' ')
+    .replace(/<!--[\s\S]*?-->/g,' ').replace(/<[^>]+>/g,' ')
+    .replace(/&(?:nbsp|amp|quot|apos|lt|gt|rsquo|lsquo|ndash|mdash);/gi,' ')
+    .replace(/&#(?:x[0-9a-f]+|\d+);/gi,' ')
+    .replace(/\s+/g,' ').trim();
+}
+for(const {source,destination} of JSON.parse(fs.readFileSync('vercel.json','utf8')).rewrites){
+  if(!/^\/insights\/[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(source)||!/^\/[\w./-]+\.html$/.test(destination))continue;
+  const html=fs.readFileSync(destination.slice(1),'utf8');
+  if(/noindex|data-draft|<meta[^>]+content=["']none["']/i.test(html))continue;
+  const text=searchText(html);
+  (blogIndex[source]??=[]).push(text);
+}
+fs.writeFileSync('blog-search-index.json',JSON.stringify(blogIndex)+'\n');
