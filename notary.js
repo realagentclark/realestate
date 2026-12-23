@@ -75,6 +75,7 @@
         return
       }
       if (!(await response.json()).ok) throw Error('Unconfirmed')
+      window.clarkAnalytics?.lead('notary')
       form.reset()
       form.hidden = true
       received.hidden = false

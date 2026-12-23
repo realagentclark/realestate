@@ -91,3 +91,18 @@ fs.writeFileSync('blog-search-index.json',JSON.stringify(blogIndex)+'\n');
 
 // Rebuild the featured / recent stories from the ordered published blog cards.
 require('./blog-home.cjs').rebuildBlogHome();
+
+/* Install the same consent-gated analytics on all published canonical pages. */
+const trackedFiles=new Set();
+for(const {source,destination} of JSON.parse(fs.readFileSync('vercel.json','utf8')).rewrites){
+  if(!/^\/(?:home-value|find-my-home|notary|insights(?:\/[a-z0-9_-]+)*)?$/.test(source)||!/^\/[\w./-]+\.html$/.test(destination))continue;
+  const file=destination.slice(1);
+  if(trackedFiles.has(file))continue;
+  const html=fs.readFileSync(file,'utf8');
+  if(/noindex|data-draft|<meta[^>]+content=["']none["']/i.test(html))continue;
+  if(!html.includes('src="/analytics.js"')){
+    if(!/<\/head>/i.test(html))throw Error('Missing head: '+file);
+    fs.writeFileSync(file,html.replace(/<\/head>/i,'<script defer src="/analytics.js" data-route="'+source+'"></script></head>'));
+  }
+  trackedFiles.add(file);
+}

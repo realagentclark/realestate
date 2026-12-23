@@ -312,6 +312,7 @@ form.addEventListener('submit',async e=>{
   try{
     const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     if(!r.ok)throw new Error(String(r.status));
+    window.clarkAnalytics?.lead('contact');
     form.reset();langTouched=false;langSelect.value=language;
     say('ok','Thank you — your note was sent. Clark will be in touch soon.','감사합니다. 문의가 전달되었습니다. 곧 연락드리겠습니다.');
   }catch(_){say('err','Sorry, the message could not be sent. Please call or text 571-363-0411.','전송에 실패했습니다. 571-363-0411로 전화나 문자 부탁드립니다.');}

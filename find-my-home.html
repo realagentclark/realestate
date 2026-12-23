@@ -263,7 +263,7 @@ form.onsubmit=async e=>{
  const data={...d,type:'buyer',source:(new URLSearchParams(location.search).get('utm_source')||'Website').slice(0,80)};
  const payload={action:'create',id:requestId,data};
  busy=true;$('send').disabled=$('back').disabled=true;$('err').textContent=tr('Processing…','처리 중입니다.');
- try{if(!preview){const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok||!(await r.json()).ok)throw Error()}
+ try{if(!preview){const r=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok||!(await r.json()).ok)throw Error();window.clarkAnalytics?.lead('buyer')}
  $('err').textContent='';$('edit').hidden=true;$('done').hidden=false;$('done').focus();form.scrollIntoView({block:"start"})
  }catch{$('err').textContent=tr('Could not confirm submission. Please call 571-363-0411.','전송을 확인할 수 없습니다. 571-363-0411로 연락해 주세요.')}
  finally{busy=false;$('send').disabled=$('back').disabled=false}
