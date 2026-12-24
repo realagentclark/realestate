@@ -32,7 +32,7 @@ for(const [name,path,en,ko,desc,descKo] of pages){
     original=original
     .replace(/<a href="(\/?)#calculator"><span data-en="Calculator" data-ko="계산기">Calculator<\/span><\/a>/, '')
     .replace(/<a href="(\/?)#faq"/, '<a class="blog-link" href="https://www.realagentclark.com/insights" data-en="Blog" data-ko="블로그">Blog</a><a href="$1#faq"')
-     .replace(/(<a href="(?:\/)?#faq"[^>]*>[^<]*<\/a>)/, (all,faq)=>faq+'<a href="'+(name==='clark-lee-homepage'?'':'/')+'#calculator"><span data-en="Real Estate Calculator" data-ko="부동산 계산기">Real Estate Calculator</span></a><a href="/notary" class="notary-link" data-en="Notary" data-ko="공증">Notary</a>')
+     .replace(/(<a href="(?:\/)?#faq"[^>]*>[^<]*<\/a>)/, (all,faq)=>faq+'<a href="'+(name==='clark-lee-homepage'?'':'/')+'#calculator"><span data-en="Real Estate Calculator" data-ko="부동산 계산기">Real Estate Calculator</span></a><a href="/notary" class="notary-link" data-en="Notary Services" data-ko="공증 서비스">Notary Services</a>')
     .replace('</head>', '<style>@media(min-width:1001px){html[lang] .header .nav{max-width:1450px}html[lang] .header .links{gap:clamp(13px,calc(6vw - 52px),32px)}}@media(min-width:1001px) and (max-width:1150px){html[lang] .header .links{font-size:12px}html[lang] .header .nav{padding-inline:14px;column-gap:10px}}@media(max-width:1000px){html[lang] .header .links.open .nav-contact{grid-column:1/-1;justify-self:center;margin:auto}}</style></head>')
   }
   const base=origin+path
