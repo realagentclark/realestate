@@ -1,6 +1,21 @@
 {
   "rewrites": [
     {
+      "source": "/insights/buying/essential-real-estate-terms",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-real-estate-terms.ko.html"
+    },
+    {
+      "source": "/insights/buying/essential-real-estate-terms",
+      "destination": "/insights-real-estate-terms.html"
+    },
+    {
       "source": "/insights/buying/home-types",
       "has": [
         {

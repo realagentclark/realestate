@@ -36,7 +36,7 @@
       const page=new URL(card.href,location.origin).pathname;
       const haystack=normalize([card.textContent,...(index[page]||[])].join(' '));
       const compact=haystack.replace(/\s/g,'');
-      const categoryMatches=selected==='all'||card.dataset.category===selected;
+      const categoryMatches=selected==='all'||card.dataset.category===selected||card.dataset.secondaryCategory===selected;
       const queryMatches=!terms.length||terms.every(t=>haystack.includes(t)||compact.includes(t));
       card.hidden=!(categoryMatches&&queryMatches);
       if(!card.hidden)shown++;
