@@ -7,7 +7,8 @@
 //                     (defaults to Resend's test sender, which can only deliver to the Resend account owner)
 
 const INTERESTS = {
-  home: 'Residential',
+  home: 'Residential Homes',
+  investment: 'Real Estate Investment',
   commercial: 'Commercial',
   business: 'Business sale / acquisition',
   unsure: 'Not sure yet',
