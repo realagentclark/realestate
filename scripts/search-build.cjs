@@ -106,3 +106,6 @@ for(const {source,destination} of JSON.parse(fs.readFileSync('vercel.json','utf8
   }
   trackedFiles.add(file);
 }
+
+// Generate the same site-wide header on every public blog route.
+require('./blog-header.cjs').buildBlogHeader();
