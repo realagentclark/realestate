@@ -1,6 +1,21 @@
 {
   "rewrites": [
     {
+      "source": "/insights/neighborhoods/fairfax-county",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-fairfax-county.ko.html"
+    },
+    {
+      "source": "/insights/neighborhoods/fairfax-county",
+      "destination": "/insights-fairfax-county.html"
+    },
+    {
       "source": "/insights/buying/essential-real-estate-terms",
       "has": [
         {
