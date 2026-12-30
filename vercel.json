@@ -1,6 +1,21 @@
 {
   "rewrites": [
     {
+      "source": "/insights/buying/700k-home-cost",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/insights-700k-home-cost.ko.html"
+    },
+    {
+      "source": "/insights/buying/700k-home-cost",
+      "destination": "/insights-700k-home-cost.html"
+    },
+    {
       "source": "/insights/neighborhoods/fairfax-county",
       "has": [
         {
